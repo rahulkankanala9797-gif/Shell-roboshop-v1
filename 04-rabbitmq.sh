@@ -28,7 +28,7 @@ validate(){
     fi
 }
 
-echo "$(timestamp) [INFO] === Script Started Execution ==="
+echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
 
 cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
 
