@@ -4,6 +4,7 @@ user_id=$(id -u)
 logs_floder="/var/log/roboshop"
 logs_file="${logs_floder}/${0}.logs"
 domain_name="daws92ss.online"
+script_dir=$(dirname "$(realpath "$0")" )
 R="\e[32m"
 G="\e[33m"
 Y="\e[34m"
@@ -57,8 +58,8 @@ npm install &>> $logs_file
 validate $? "installing dependencies"
 
 
-sed -i "s/Domain_Name/$domain_name" catalogue.service &>> $logs_file
-cp catalogue.service /etc/systemd/system/catalogue.service &>> $logs_file
+sed -i "s/Domain_Name/$domain_name" "$script_dir/catalogue.service" &>> $logs_file
+cp "$script_dir/catalogue.service" /etc/systemd/system/catalogue.service &>> $logs_file
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
