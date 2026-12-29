@@ -46,7 +46,7 @@ if [ $? -ne 0 ]; then
     rabbitmqctl add_user roboshop roboshop123 &>> $logs_file
     validate $? "Creating rabbitmq user for roboshop"
 else
-    echo -e "${timestamp} [INFO] rabbitmq user already exists...${Y}Skipping{N}"
+    echo -e "${timestamp} [INFO] rabbitmq user already exists...${Y}Skipping${N}"
 fi    
 
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
