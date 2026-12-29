@@ -44,6 +44,10 @@ if [ $? -ne 0 ]; then
 else 
    echo -e "$(timestamp) [INFO] System user roboshop already exists..${Y}SKIPPING${N}"
 fi
+
+rm -rf /app
+validate $? "Removing old code"
+
 mkdir -p /app
 validate $? "creating app directory"
 
@@ -65,6 +69,12 @@ systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_file
 validate $? "Enabled and started catalogue"
+
+cp "$script_dir/mogo.repo" /etc/yum.repos.d/mongo.repo
+validate $? "Adding Mongo repo"
+
+dnf install mongodb-mongosh -y
+validate $? "Installing mongodb"
 
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
