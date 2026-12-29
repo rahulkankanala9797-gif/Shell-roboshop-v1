@@ -76,5 +76,18 @@ validate $? "Adding Mongo repo"
 dnf install mongodb-mongosh -y &>> $logs_file
 validate $? "Installing mongodb"
 
+product_count=$(mongosh --host "mongodb."$domain_name" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()' 2>> $logs_file" ) 
+validate $? "connecting to mongodb"
+
+if [ "$product_count" -ne 0 ]; then
+   mongosh --host "mongodb."$domain_name" </app/db/master-data.js"
+   validate $? "Loading products"
+else 
+   echo -e "$(timestamp) [INFO] products are already loaded...${Y}SKIPPING${N}"
+fi
+
+systemctl restart catalogue
+validate $? "Restarted catalogue"
+
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
