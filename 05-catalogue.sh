@@ -70,7 +70,7 @@ systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_file
 validate $? "Enabled and started catalogue"
 
-cp "$script_dir/mogo.repo" /etc/yum.repos.d/mongo.repo
+cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
 validate $? "Adding Mongo repo"
 
 dnf install mongodb-mongosh -y
