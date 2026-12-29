@@ -62,7 +62,7 @@ npm install &>> $logs_file
 validate $? "installing dependencies"
 
 
-sed -i "s/Domain_Name/$domain_name" "$script_dir/catalogue.service" &>> $logs_file
+sed -i "s/Domain_Name/$domain_name" "$script_dir/catalogue.service" 
 cp "$script_dir/catalogue.service" /etc/systemd/system/catalogue.service &>> $logs_file
 
 systemctl daemon-reload &>> $logs_file
@@ -70,10 +70,10 @@ systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_file
 validate $? "Enabled and started catalogue"
 
-cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
+cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo &>> $logs_file
 validate $? "Adding Mongo repo"
 
-dnf install mongodb-mongosh -y
+dnf install mongodb-mongosh -y &>> $logs_file
 validate $? "Installing mongodb"
 
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
