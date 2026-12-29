@@ -51,5 +51,46 @@ dnf module enable maven:3.9 -y &>> $logs_file
 dnf install maven java-25-openjdk-devel -y &>> $logs_file
 validate $? "Installing Java and Maven"
 
+alternatives --set java "/usr/lib/jvm/java-25-openjdk/bin/java"
+validate $? "Setting java 25 as defaylt java version"
+
+echo "export JAVA_HOME=$(dirname $(dirname $(readlink -f /usr/bin/java)))" > /etc/profile.d/java.sh
+source /etc/profile.d/java.sh
+echo $JAVA_HOME
+validate $? "Setting java home for maven"
+
+rm -rf /app
+validate $? "Removing old code"
+
+mkdir -p /app
+validate $? "creating app directory"
+
+curl -L -o /tmp/shipping.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/shipping-v4.zip
+validate $? "creating a shipping"
+
+cd /app
+unzip /tmp/shipping.zip &>> $logs_file
+validate $? "unzipped shipping"
+
+mvn clean package &>> $logs_file
+validate $? "installing dependencies"
+
+mv target/shipping.jar shipping.jar
+validate $? "Moving shipping.jar file"
+
+sed -i "s/Domain_Name/$domain_name/g" "$script_dir/shipping.service" 
+cp "$script_dir/shipping.service" /etc/systemd/system/shipping.service &>> $logs_file
+
+dnf install mysql -y &>> $logs_file
+validate $? "Installing MySQL client"
+
+systemctl daemon-reload &>> $logs_file
+systemctl enable shipping &>> $logs_file
+systemctl start shipping &>> $logs_file
+validate $? "Enabled and started shipping"
+
+systemctl restart shipping
+validate $? "Restarted shipping"
+
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
