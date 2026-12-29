@@ -22,7 +22,7 @@ validate(){
       exit 1
     else 
       echo -e "${2}...${G}success${N}" | tee -a $logs_file
-}
+    }
 
 cp mongo.repo /etc/yum.repos.d/mongo.repo
 validate $? "Adding mongo repo"
