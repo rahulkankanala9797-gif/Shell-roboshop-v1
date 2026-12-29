@@ -3,6 +3,7 @@
 user_id=$(id -u)
 logs_floder="/var/log/roboshop"
 logs_file="${logs_floder}/${0}.logs"
+domain_name="daws92ss.online"
 R="\e[32m"
 G="\e[33m"
 Y="\e[34m"
@@ -30,18 +31,39 @@ validate(){
 
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
 
-dnf module disable nodejs -y
-dnf module enable nodejs:24 -y
-dnf install nodejs -y
+dnf module disable nodejs -y &>> $logs_file
+dnf module enable nodejs:24 -y &>> $logs_file
+dnf install nodejs -y &>> $logs_file
 validate $? "Installing the nodejs"
 
-id roboshop
+id roboshop &>> $logs_file
 if [ $? -ne 0 ]; then
    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>> $logs_file
    validate $? "Creating a user to roboshop"
 else 
-   echo -e "System user roboshop already exists..${Y}SKIPPING${N}"
+   echo -e "$(timestamp) [INFO] System user roboshop already exists..${Y}SKIPPING${N}"
 fi
+mkdir -p /app
+validate $? "creating app directory"
+
+curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+validate $? "creating a catalogue"
+
+cd /app
+unzip /tmp/catalogue.zip &>> $logs_file
+validate $? "unzipped catalogue"
+
+npm install &>> $logs_file
+validate $? "installing dependencies"
+
+
+sed -i "s/Domain_Name/$domain_name" catalogue.service &>> $logs_file
+cp catalogue.service /etc/systemd/system/catalogue.service &>> $logs_file
+
+systemctl daemon-reload &>> $logs_file
+systemctl enable catalogue &>> $logs_file
+systemctl start catalogue &>> $logs_file
+validate $? "Enabled and started catalogue"
 
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
