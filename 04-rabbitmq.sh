@@ -31,6 +31,7 @@ validate(){
 echo "$(timestamp) [INFO] === Script Started Execution ==="
 
 cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
+validate $?  "Adding Rabbitmq repo"
 
 dnf install erlang rabbitmq-server -y &>> $logs_file
 validate $? "Installing Rabbitmq"
