@@ -52,5 +52,5 @@ fi
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
 validate $? "Created rabbitmq user"
 
-echo "$(timestamp) [INFO] Script completed in $Seconds seconds"
+echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
