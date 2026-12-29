@@ -62,7 +62,7 @@ npm install &>> $logs_file
 validate $? "installing dependencies"
 
 
-sed -i "s/Domain_Name/$domain_name" "$script_dir/catalogue.service" 
+sed -i "s/Domain_Name/$domain_name/g" "$script_dir/catalogue.service" 
 cp "$script_dir/catalogue.service" /etc/systemd/system/catalogue.service &>> $logs_file
 
 systemctl daemon-reload &>> $logs_file
@@ -76,7 +76,7 @@ validate $? "Adding Mongo repo"
 dnf install mongodb-mongosh -y &>> $logs_file
 validate $? "Installing mongodb"
 
-product_count=$(mongosh --host "mongodb."$domain_name" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'" 2>> $logs_file ) 
+product_count=$(mongosh --host "mongodb.${domain_name}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()' 2>> "$logs_file" ) 
 validate $? "connecting to mongodb"
 
 if [ "$product_count" -ne 0 ]; then
