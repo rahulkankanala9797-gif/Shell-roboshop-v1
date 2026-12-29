@@ -18,7 +18,7 @@ do
             --output text
     )
 
-    echo "$instance ID: $instance_id"
+    echo "$instance instance ID: $instance_id"
 
     if [ $instance != "frontend" ]; then
        IP=$(aws ec2 describe-instances \
@@ -51,4 +51,5 @@ do
             }
         ]
     }'
+    echo "updated R53 record for $instance"
 done
