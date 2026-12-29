@@ -51,42 +51,27 @@ validate $? "Removing old code"
 mkdir -p /app
 validate $? "creating app directory"
 
-curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
-validate $? "creating a catalogue"
+curl -L -o /tmp/cart.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/cart-v4.zip
+validate $? "creating a cart"
 
 cd /app
-unzip /tmp/catalogue.zip &>> $logs_file
-validate $? "unzipped catalogue"
+unzip /tmp/cart.zip &>> $logs_file
+validate $? "unzipped cart"
 
 npm install &>> $logs_file
 validate $? "installing dependencies"
 
-sed -i "s/Domain_Name/$domain_name/g" "$script_dir/catalogue.service" 
-cp "$script_dir/catalogue.service" /etc/systemd/system/catalogue.service &>> $logs_file
+sed -i "s/Domain_Name/$domain_name/g" "$script_dir/cart.service" 
+cp "$script_dir/cart.service" /etc/systemd/system/cart.service &>> $logs_file
 
 systemctl daemon-reload &>> $logs_file
-systemctl enable catalogue &>> $logs_file
-systemctl start catalogue &>> $logs_file
-validate $? "Enabled and started catalogue"
+systemctl enable cart &>> $logs_file
+systemctl start cart &>> $logs_file
+validate $? "Enabled and started cart"
 
-cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo &>> $logs_file
-validate $? "Adding Mongo repo"
 
-dnf install mongodb-mongosh -y &>> $logs_file
-validate $? "Installing mongodb"
-
-product_count=$(mongosh --host "mongodb.${domain_name}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()' 2>> "$logs_file" ) 
-validate $? "connecting to mongodb"
-
-if [ "$product_count" -ne 0 ]; then
-   mongosh --host "mongodb."$domain_name" </app/db/master-data.js"
-   validate $? "Loading products"
-else 
-   echo -e "$(timestamp) [INFO] products are already loaded...${Y}SKIPPING${N}"
-fi
-
-systemctl restart catalogue
-validate $? "Restarted catalogue"
+systemctl restart cart
+validate $? "Restarted cart"
 
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] === Script Started Execution ===" | tee -a $logs_file
