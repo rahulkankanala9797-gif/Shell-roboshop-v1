@@ -84,11 +84,19 @@ cp "$script_dir/shipping.service" /etc/systemd/system/shipping.service &>> $logs
 dnf install mysql -y &>> $logs_file
 validate $? "Installing MySQL client"
 
+count=$(mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 -N -B -e "SELECT COUNT(*) FROM cities.cities;" 2>> $logs_file )
+if [ -z "$count" ] || [ "$count" -ne 0 ]; then
+    mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/master-data.sql
+    validate $? "data loaded"
+else
+   echo -e "$(timestamp) [INFO] Master data already loaded.. ${Y}SKIPPING{N}"
+fi
+
+mysql -h <MYSQL-SERVER-IPADDRESS> -uroot -pRoboShop@1 < /app/db/app-user.sql
+validate $? "Creating app user"
+
 systemctl daemon-reload &>> $logs_file
 systemctl enable shipping &>> $logs_file
-systemctl start shipping &>> $logs_file
-validate $? "Enabled and started shipping"
-
 systemctl restart shipping
 validate $? "Restarted shipping"
 
