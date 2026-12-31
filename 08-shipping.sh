@@ -92,7 +92,7 @@ else
    echo -e "$(timestamp) [INFO] Master data already loaded.. ${Y}SKIPPING{N}"
 fi
 
-mysql -h <MYSQL-SERVER-IPADDRESS> -uroot -pRoboShop@1 < /app/db/app-user.sql
+mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/app-user.sql
 validate $? "Creating app user"
 
 systemctl daemon-reload &>> $logs_file
